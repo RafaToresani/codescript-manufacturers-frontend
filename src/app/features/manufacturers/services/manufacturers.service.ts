@@ -1,8 +1,10 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../../environment';
 import { ApiResponse } from '../../../shared/interfaces/api.response';
 import { ManufacturerResponse } from '../models/manufacturer.response';
+import { MessageService } from 'primeng/api';
+import { ErrorResponse } from '../../../shared/interfaces/error.response';
 
 @Injectable({
   providedIn: 'root',
@@ -10,6 +12,7 @@ import { ManufacturerResponse } from '../models/manufacturer.response';
 export class ManufacturersService {
   private readonly apiUrl = environment.apiUrl + '/manufacturers';
   private readonly http = inject(HttpClient);
+  private readonly messageService = inject(MessageService);
 
   manufacturers = signal<ManufacturerResponse[]>([]);
   loading = signal<boolean>(false);
@@ -23,9 +26,11 @@ export class ManufacturersService {
         console.log(this.manufacturers());
         this.loading.set(false);
       },
-      error: (err) => {
-        this.error.set(err.message || 'Error al cargar manufacturers');
+      error: (err: HttpErrorResponse) => {
+        const errorResponse = err.error as ErrorResponse;
+        this.messageService.add({ severity: 'error', summary: 'Error', detail: errorResponse.message });
         this.loading.set(false);
+        this.error.set(errorResponse.message);
       },
     });
   }
