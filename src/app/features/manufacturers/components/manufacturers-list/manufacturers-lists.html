@@ -1,0 +1,32 @@
+<section>
+  <h1>Manufacturers List</h1>
+  @if (loading()) {
+    <app-loading-spinner>Cargando fabricantes...</app-loading-spinner>
+  } @else if (error()) {
+    <p>{{ error() }}</p>
+  } @else {
+
+  <div class="grid">
+    @for (manufacturer of paginatedManufacturers(); track manufacturer.id) {
+      <app-card
+        [data]="manufacturer"
+        [header]="manufacturer.name"
+        [subheader]="manufacturer.country"
+        [contentTemplate]="manufacturerTemplate"
+      ></app-card>
+    }
+  </div>
+
+  <ng-template #manufacturerTemplate let-manufacturer>
+    <p><strong>Full name:</strong> {{ manufacturer.fullName }}</p>
+    <p><strong>Types:</strong> {{ manufacturer.vehicleTypes.join(', ') || 'N/A' }}</p>
+  </ng-template>
+
+  <p-paginator
+  [rows]="rowsPerPage()"
+  [totalRecords]="manufacturers().length"
+  [rowsPerPageOptions]="[6, 9, 12, 24]"
+  (onPageChange)="onPageChange($event)"
+  ></p-paginator>
+  }
+</section>
